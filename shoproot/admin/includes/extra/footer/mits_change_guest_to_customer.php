@@ -25,15 +25,26 @@ if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) 
           $mits_change_guest_to_customer_buttontext = 'Convert guest account to customer account and send password';
           break;
       }
+      $mits_action_url = htmlspecialchars(xtc_href_link(FILENAME_CUSTOMERS, 'cID=' . (int)$cInfo->customers_id), ENT_QUOTES, 'UTF-8');
+      $mits_token = isset($_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF']) ? (string)$_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF'] : '';
+      $mits_core_csrf_field = '';
+      if (isset($_SESSION['CSRFName'], $_SESSION['CSRFToken'])) {
+        $mits_core_csrf_field = '<input type="hidden" name="' . htmlspecialchars((string)$_SESSION['CSRFName'], ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars((string)$_SESSION['CSRFToken'], ENT_QUOTES, 'UTF-8') . '">';
+      }
       $MITS_GuestToCustomer = '<table class="contentTable"><tbody><tr class="infoBoxHeading"><td class="infoBoxHeading">
-<div id="mits_change_guest_to_customer">
-<a class="button" onclick="this.blur();" href="' . xtc_href_link(FILENAME_CUSTOMERS, xtc_get_all_get_params(array('cID', 'action', 'send_password_mail')) . 'cID=' . $cInfo->customers_id . '&action=mits_change_to_customer&send_password_mail=yes') . '">' . $mits_change_guest_to_customer_buttontext . '</a>
-</div></td></tr></tbody></table>';
-      $MITS_GuestToCustomer = preg_replace("%(\r\n)|(\r)%", "", $MITS_GuestToCustomer);
+ <div id="mits_change_guest_to_customer">
+ <form method="post" action="' . $mits_action_url . '">
+ ' . $mits_core_csrf_field . '
+ <input type="hidden" name="cID" value="' . (int)$cInfo->customers_id . '">
+ <input type="hidden" name="mits_change_to_customer" value="1">
+ <input type="hidden" name="send_password_mail" value="yes">
+ <input type="hidden" name="mits_change_guest_csrf" value="' . htmlspecialchars($mits_token, ENT_QUOTES, 'UTF-8') . '">
+ <button type="submit" class="button">' . htmlspecialchars($mits_change_guest_to_customer_buttontext, ENT_QUOTES, 'UTF-8') . '</button>
+ </form></div></td></tr></tbody></table>';
       ?>
       <script>
         $(document).ready(function () {
-          $('.boxRight .contentTable:last').after('<?php echo $MITS_GuestToCustomer;?>');
+          $('.boxRight .contentTable:last').after(<?php echo json_encode($MITS_GuestToCustomer, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
         });
       </script>
       <style>

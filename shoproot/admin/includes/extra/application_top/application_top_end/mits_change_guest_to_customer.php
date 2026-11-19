@@ -13,9 +13,22 @@
  */
 
 if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) {
+  defined('MITS_CHANGE_GUEST_TO_CUSTOMER_VERSION') || define('MITS_CHANGE_GUEST_TO_CUSTOMER_VERSION', '1.0.1');
+  if (!isset($_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF']) || !is_string($_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF']) || strlen($_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF']) !== 64) {
+    $_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF'] = bin2hex(random_bytes(32));
+  }
   $is_changed = $mits_change_to_customer_id = 0;
-  if (isset($_GET['action']) && $_GET['action'] == 'mits_change_to_customer' && isset($_GET['cID']) && $_GET['cID'] != '') {
-    $mits_change_to_customer_id = (int)$_GET['cID'];
+  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['mits_change_to_customer']) && $_POST['mits_change_to_customer'] === '1') {
+    $submitted_token = isset($_POST['mits_change_guest_csrf']) && is_string($_POST['mits_change_guest_csrf']) ? $_POST['mits_change_guest_csrf'] : '';
+    if (!hash_equals($_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF'], $submitted_token)) {
+      http_response_code(403);
+      exit('Invalid security token. Please reload the page.');
+    }
+    $mits_change_to_customer_id = isset($_POST['cID']) ? (int)$_POST['cID'] : 0;
+    if ($mits_change_to_customer_id < 1) {
+      http_response_code(400);
+      exit('Invalid customer ID.');
+    }
     $check_email_1 = xtc_db_query("SELECT customers_email_address,
                                           customers_firstname,
                                           customers_lastname,
@@ -23,7 +36,7 @@ if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) 
                                           customers_status,
                                           customers_cid 
                                      FROM " . TABLE_CUSTOMERS . " 
-                                    WHERE customers_id = " . $mits_change_to_customer_id);
+                                    WHERE customers_id = " . $mits_change_to_customer_id . " AND account_type = 1 LIMIT 1");
     if (xtc_db_num_rows($check_email_1)) {
       $check_email_1 = xtc_db_fetch_array($check_email_1);
       $check_email_2 = xtc_db_query("SELECT customers_email_address
@@ -39,7 +52,7 @@ if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) 
         require_once(DIR_FS_INC . 'xtc_php_mail.inc.php');
         require_once(DIR_FS_INC . 'generate_customers_cid.inc.php');
         $customers_status = (defined('DEFAULT_CUSTOMERS_STATUS_ID') && DEFAULT_CUSTOMERS_STATUS_ID != 0) ? DEFAULT_CUSTOMERS_STATUS_ID : 2;
-        $customers_password_encrypted = xtc_RandomString(8);
+        $customers_password_encrypted = bin2hex(random_bytes(12));
         $customers_password = xtc_encrypt_password($customers_password_encrypted);
         $sql_data_update_array = array(
           'customers_cid'           => ((defined('MODULE_CUSTOMERS_CID_STATUS') && MODULE_CUSTOMERS_CID_STATUS == 'true') ? generate_customers_cid(true) : $check_email_1['customers_cid']),
@@ -57,7 +70,7 @@ if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) 
         xtc_db_perform(TABLE_CUSTOMERS_STATUS_HISTORY, $sql_data_status_array);
         $is_changed = 1;
 
-        if (isset($_GET['send_password_mail']) && $_GET['send_password_mail'] == 'yes') {
+        if (isset($_POST['send_password_mail']) && $_POST['send_password_mail'] === 'yes') {
           $smarty = new Smarty;
           $smarty->template_dir = DIR_FS_CATALOG . 'templates';
           $smarty->compile_dir = DIR_FS_CATALOG . 'templates_c';
@@ -65,7 +78,7 @@ if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) 
 
           $smarty->assign('tpl_path', HTTP_SERVER . DIR_WS_CATALOG . 'templates/' . CURRENT_TEMPLATE . '/');
           $smarty->assign('logo_path', HTTP_SERVER . DIR_WS_CATALOG . 'templates/' . CURRENT_TEMPLATE . '/img/');
-          $smarty->assign('GENDER', $customers_gender);
+          $smarty->assign('GENDER', $check_email_1['customers_gender']);
           $smarty->assign('FIRSTNAME', $check_email_1['customers_firstname']);
           $smarty->assign('LASTNAME', $check_email_1['customers_lastname']);
           $smarty->assign('NAME', $check_email_1['customers_firstname'] . ' ' . $check_email_1['customers_lastname']);
@@ -93,6 +106,6 @@ if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) 
         }
       }
     }
-    xtc_redirect(xtc_href_link(FILENAME_CUSTOMERS, xtc_get_all_get_params(array('cID', 'action', 'mits_change_to_customer', 'send_password_mail')) . 'cID=' . $mits_change_to_customer_id));
+    xtc_redirect(xtc_href_link(FILENAME_CUSTOMERS, 'cID=' . $mits_change_to_customer_id));
   }
 }

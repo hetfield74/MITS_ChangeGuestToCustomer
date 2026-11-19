@@ -12,6 +12,7 @@ Folgende Funktionen bietet das Modul MITS_ChangeGuestToCustomer:
 
 - Author: 	Hetfield - https://www.merz-it-service.de
 - Version: 	modified eCommerce Shopsoftware ab der Version 2.0.0.0 rev 9678
+- Modulversion: 1.0.1 (POST-/CSRF-Sicherheitsupdate; zuvor ohne Modulversionskennung)
 
 <hr />
 
