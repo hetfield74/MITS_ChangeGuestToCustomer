@@ -12,11 +12,11 @@
  * --------------------------------------------------------------
  */
 
-if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) {
+if (defined('FILENAME_CUSTOMERS') && basename((string)($PHP_SELF ?? '')) === FILENAME_CUSTOMERS
+    && function_exists('mits_guest_to_customer_admin_allowed') && mits_guest_to_customer_admin_allowed()) {
   if (isset($cInfo) && is_object($cInfo) && isset($cInfo->customers_id) && !empty($cInfo->customers_id)) {
     $MITS_GuestToCustomer = '';
-    $MITS_GuestToCustomerButton = ($is_changed == 1 && $cInfo->customers_id == $mits_change_to_customer_id) ? false : true;
-    if ($cInfo->account_type == 1 && $MITS_GuestToCustomerButton !== false) {
+    if ((int)$cInfo->customers_id > 1 && (string)$cInfo->account_type === '1' && (string)($cInfo->customers_status ?? '0') !== '0') {
       switch ($_SESSION['language_code']) {
         case 'de':
           $mits_change_guest_to_customer_buttontext = 'Gastkonto zu Kundenkonto umwandeln und Passwort zusenden';
@@ -26,7 +26,7 @@ if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) 
           break;
       }
       $mits_action_url = htmlspecialchars(xtc_href_link(FILENAME_CUSTOMERS, 'cID=' . (int)$cInfo->customers_id), ENT_QUOTES, 'UTF-8');
-      $mits_token = isset($_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF']) ? (string)$_SESSION['MITS_CHANGE_GUEST_TO_CUSTOMER_CSRF'] : '';
+      $mits_token = mits_guest_to_customer_token();
       $mits_core_csrf_field = '';
       if (isset($_SESSION['CSRFName'], $_SESSION['CSRFToken'])) {
         $mits_core_csrf_field = '<input type="hidden" name="' . htmlspecialchars((string)$_SESSION['CSRFName'], ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars((string)$_SESSION['CSRFToken'], ENT_QUOTES, 'UTF-8') . '">';
@@ -44,7 +44,7 @@ if (defined('FILENAME_CUSTOMERS') && basename($PHP_SELF) == FILENAME_CUSTOMERS) 
       ?>
       <script>
         $(document).ready(function () {
-          $('.boxRight .contentTable:last').after(<?php echo json_encode($MITS_GuestToCustomer, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
+          $('.boxRight .contentTable:last').after(<?php echo json_encode($MITS_GuestToCustomer, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>);
         });
       </script>
       <style>

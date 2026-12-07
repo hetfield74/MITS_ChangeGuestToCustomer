@@ -1,0 +1,21 @@
+name: Guest conversion security regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4','8.5','8.6']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: git ls-files -z -- '*.php' | xargs -0 -r -n1 php -l
+      - run: php -d error_reporting=-1 tests/guest_conversion_security.php

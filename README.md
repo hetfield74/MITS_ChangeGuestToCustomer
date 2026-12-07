@@ -60,3 +60,10 @@ Telefon: 0 27 22 - 63 13 63 - Telefax: 0 27 22 - 63 14 00
 E-Mail: <a href="https://www.merz-it-service.de/Kontakt.html">Info(at)MerZ-IT-SerVice.de</a> - Internet: <a href="https://www.merz-it-service.de">www.MerZ-IT-SerVice.de</a>
 
 <hr />
+
+### 1.0.2 (07.12.2026)
+
+- Verarbeitung im eigenen External-Verzeichnis; Admin-Hook ist nur noch der Einstieg.
+- Serverseitige Kundenberechtigung, aktueller Adminstatus, POST sowie eigener und nativer CSRF-Token geprueft.
+- Administratoren und bereits konvertierte Konten werden nicht veraendert; E-Mail erst nach bestaetigter Kontoaenderung.
+- Installation durch vollstaendiges Ueberspielen der Dateien. Kein Systemmodul und keine Datenbankmigration erforderlich.
