@@ -42,9 +42,6 @@ function mits_guest_to_customer_admin_allowed(): bool
     if ($query === false || xtc_db_num_rows($query) !== 1) {
         return false;
     }
-    if ($id === 1) {
-        return true;
-    }
     $access = get_admin_access($id, false);
     return is_array($access) && (string)($access['customers'] ?? '') === '1';
 }
