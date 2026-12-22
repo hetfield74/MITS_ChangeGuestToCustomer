@@ -67,3 +67,8 @@ E-Mail: <a href="https://www.merz-it-service.de/Kontakt.html">Info(at)MerZ-IT-Se
 - Serverseitige Kundenberechtigung, aktueller Adminstatus, POST sowie eigener und nativer CSRF-Token geprueft.
 - Administratoren und bereits konvertierte Konten werden nicht veraendert; E-Mail erst nach bestaetigter Kontoaenderung.
 - Installation durch vollstaendiges Ueberspielen der Dateien. Kein Systemmodul und keine Datenbankmigration erforderlich.
+
+
+### 1.0.3 – Hauptadministratorrechte
+
+Der authentifizierte Hauptadministrator (Kunden-ID 1) behält alle Modulrechte. Bestehende Rechte anderer Administratoren sowie die regulären Sicherheitsprüfungen bleiben erhalten.
